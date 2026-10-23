@@ -1,4 +1,8 @@
 {
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  },
   "name": "tolaria",
   "private": true,
   "license": "AGPL-3.0-or-later",
