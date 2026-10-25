@@ -29,7 +29,8 @@
     "playwright:regression": "playwright test tests/smoke/",
     "playwright:integration": "playwright test --config playwright.integration.config.ts",
     "test:coverage": "node scripts/run-vitest-coverage.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev:portless": "portless"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
@@ -115,5 +116,6 @@
     "vitepress": "^1.6.4",
     "vitest": "^4.1.8",
     "ws": "^8.19.0"
-  }
+  },
+  "portless": "tolaria"
 }
