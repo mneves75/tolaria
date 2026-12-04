@@ -12,8 +12,6 @@ permissions:
   id-token: write
 
 env:
-  # Bump this when Tauri/Rust target artifacts capture stale absolute paths.
-  RUST_TARGET_CACHE_VERSION: v2026-04-14-tolaria
   # Keep large production frontend builds below CI runner memory limits.
   NODE_OPTIONS: --max-old-space-size=4096
 
@@ -149,16 +147,11 @@ jobs:
         with:
           components: rustfmt, clippy, llvm-tools-preview
 
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
+      - name: Cache Rust builds (mr-boxington)
+        uses: jdx/mr-boxington-action@135272c4f3b4a44642b52dab5df66a49403b8dd9 # v1.8.0
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            src-tauri/target
-          key: ${{ runner.os }}-cargo-${{ env.RUST_TARGET_CACHE_VERSION }}-${{ hashFiles('src-tauri/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-${{ env.RUST_TARGET_CACHE_VERSION }}-
+          working-directory: src-tauri
+          cache-key-suffix: rust-quality
 
       - name: Install cargo-llvm-cov
         uses: taiki-e/install-action@e5de28abeb52d916c5e5875d54b21a9e738b61ec
@@ -166,7 +159,7 @@ jobs:
       - name: Rust tests + coverage (≥85% lines)
         run: |
           mkdir -p coverage
-          cargo llvm-cov \
+          mbx llvm-cov \
             --manifest-path src-tauri/Cargo.toml \
             --ignore-filename-regex 'lib\.rs|main\.rs|menu\.rs' \
             --lcov \
@@ -188,7 +181,7 @@ jobs:
         # OIDC avoids long-lived CODECOV_TOKEN secrets.
 
       - name: Clippy (Rust)
-        run: cargo clippy --manifest-path=src-tauri/Cargo.toml -- -D warnings
+        run: mbx clippy --manifest-path=src-tauri/Cargo.toml -- -D warnings
 
       - name: Format check (Rust)
         run: cargo fmt --manifest-path=src-tauri/Cargo.toml -- --check
@@ -236,16 +229,11 @@ jobs:
         with:
           components: clippy
 
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
+      - name: Cache Rust builds (mr-boxington)
+        uses: jdx/mr-boxington-action@135272c4f3b4a44642b52dab5df66a49403b8dd9 # v1.8.0
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            src-tauri/target
-          key: ${{ runner.os }}-cargo-${{ env.RUST_TARGET_CACHE_VERSION }}-${{ hashFiles('src-tauri/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-${{ env.RUST_TARGET_CACHE_VERSION }}-
+          working-directory: src-tauri
+          cache-key-suffix: linux-build
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -254,7 +242,7 @@ jobs:
         run: pnpm build
 
       - name: Cargo check
-        run: cargo check --manifest-path=src-tauri/Cargo.toml
+        run: mbx check --manifest-path=src-tauri/Cargo.toml
 
       - name: Clippy
-        run: cargo clippy --manifest-path=src-tauri/Cargo.toml -- -D warnings
+        run: mbx clippy --manifest-path=src-tauri/Cargo.toml -- -D warnings
